@@ -1107,6 +1107,22 @@
 }
 
 @media (max-width: 580px) {
+  .site-nav {
+    padding: 14px 14px;
+  }
+  .brand-name {
+    font-size: 1.24rem;
+    letter-spacing: 0.14em;
+  }
+  .brand-tag {
+    font-size: 0.52rem;
+    letter-spacing: 0.12em;
+  }
+  .nav-actions .btn-primary {
+    white-space: nowrap;
+    font-size: 0.74rem;
+    padding: 8px 13px;
+  }
   .form-grid-2,
   .visit-details {
     grid-template-columns: 1fr;

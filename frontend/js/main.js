@@ -21,7 +21,16 @@ function createToast() {
 }
 
 function initScrollRevealsAndTilt() {
-  const reveals = document.querySelectorAll('.reveal-3d');
+  const reveals = Array.from(document.querySelectorAll('.reveal-3d'));
+  const revealVisible = () => {
+    const triggerY = window.innerHeight * 0.96;
+    reveals.forEach((el) => {
+      if (!el.classList.contains('in-view') && el.getBoundingClientRect().top <= triggerY) {
+        el.classList.add('in-view');
+      }
+    });
+  };
+
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver(
       (entries) => {
@@ -32,9 +41,11 @@ function initScrollRevealsAndTilt() {
           }
         });
       },
-      { threshold: 0.14 }
+      { threshold: 0.04 }
     );
     reveals.forEach((el) => obs.observe(el));
+    window.addEventListener('scroll', revealVisible, { passive: true });
+    revealVisible();
   } else {
     reveals.forEach((el) => el.classList.add('in-view'));
   }
@@ -82,8 +93,10 @@ async function bootstrap() {
   const nav = document.getElementById('site-nav');
   const heroRunway = document.getElementById('hero-runway');
   const syncNav = () => {
-    const heroBottom = heroRunway ? heroRunway.offsetHeight - 100 : 400;
-    nav.classList.toggle('scrolled', window.scrollY > heroBottom);
+    const scrolledPastHero = heroRunway
+      ? heroRunway.getBoundingClientRect().bottom <= 84
+      : window.scrollY > 400;
+    nav.classList.toggle('scrolled', scrolledPastHero);
   };
   window.addEventListener('scroll', syncNav, { passive: true });
   syncNav();

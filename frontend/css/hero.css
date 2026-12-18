@@ -194,9 +194,9 @@
 .bowl-hover-zone {
   position: absolute;
   left: 16%;
-  top: 48%;
-  width: 64%;
-  height: 40%;
+  top: 32%;
+  width: 68%;
+  height: 54%;
   z-index: 40;
   border-radius: 50%;
   cursor: pointer;
@@ -256,7 +256,7 @@
 }
 
 .callout-line {
-  width: clamp(28px, 4.8vw, 64px);
+  width: clamp(20px, 3vw, 44px);
   height: 1px;
   background: linear-gradient(90deg, rgba(244, 239, 230, 0.85), rgba(223, 159, 78, 0.4));
   transition: width 0.3s ease;
@@ -304,7 +304,7 @@
   top: 14.5%;
 }
 .callout-nuts {
-  left: 31%;
+  left: 33%;
   top: 31%;
 }
 .callout-seeds {
@@ -312,7 +312,7 @@
   top: 43%;
 }
 .callout-yogurt {
-  left: 28.5%;
+  left: 31%;
   top: 53.5%;
 }
 .callout-honey {
@@ -389,11 +389,13 @@
     grid-template-columns: 1fr;
     justify-items: center;
     text-align: center;
-    padding-top: 96px;
-    padding-bottom: 48px;
+    padding: 96px 22px 48px;
     gap: 24px;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .hero-editorial {
+    width: 100%;
     max-width: 560px;
     justify-self: center;
   }
