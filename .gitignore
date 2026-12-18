@@ -16,7 +16,8 @@ backend/caffora.db.*
 backend/uploads/*
 !backend/uploads/.gitkeep
 
-# OS / Editor
+# OS / Editor / Hosting CLI state
 .DS_Store
 Thumbs.db
 .vscode/
+.netlify/
