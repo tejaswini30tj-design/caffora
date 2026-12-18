@@ -436,8 +436,9 @@ def run_migrations(db: DBConnection) -> None:
                 UPDATE menu_items
                 SET featured = 1
                 WHERE badge IN ('House Signature', 'House Favorite', 'Single Origin')
-                   OR name LIKE '%Banana Bread%'
-                """
+                   OR name LIKE ?
+                """,
+                ("%Banana Bread%",),
             )
 
         _ensure_column(db, "reservations", "reservation_code", "TEXT NOT NULL DEFAULT ''")

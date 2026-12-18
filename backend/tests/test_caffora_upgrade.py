@@ -555,3 +555,53 @@ def test_non_destructive_legacy_sqlite_migration(tmp_path, monkeypatch):
         assert res["status"] == "pending"
         assert res["guest_email"] == "rohan@test.in"
         assert res["reservation_code"].startswith("CAF-RES-")
+
+
+def test_postgres_adapter_placeholder_and_migration_safety(monkeypatch):
+    """Simulate full Postgres migration & seed through psycopg query parser to prevent placeholder bugs."""
+    from psycopg._queries import PostgresQuery
+    from psycopg.adapt import Transformer
+    from db_adapter import DBConnection
+    import database as caffora_db
+
+    queries_seen = []
+
+    class FakePgCursor:
+        def __init__(self, rows):
+            self._rows = rows
+
+        def fetchone(self):
+            return self._rows[0] if self._rows else None
+
+        def fetchall(self):
+            return list(self._rows)
+
+    class FakePgRawConn:
+        def execute(self, sql, params=None):
+            queries_seen.append((sql, params))
+            if params is not None:
+                q = PostgresQuery(Transformer())
+                q.convert(sql, params)
+            low = sql.strip().lower()
+            if "from schema_migrations" in low:
+                return FakePgCursor([])
+            if "count(*)" in low:
+                return FakePgCursor([{"c": 0, "fails": 0, "unread": 0}])
+            if "returning id" in low:
+                return FakePgCursor([{"id": 1}])
+            return FakePgCursor([])
+
+    pg_db = DBConnection(FakePgRawConn(), is_pg=True)
+    caffora_db.run_migrations(pg_db)
+    caffora_db.seed_default_menu(pg_db)
+    monkeypatch.setenv("CAFFORA_ADMIN_EMAIL", "owner@caffora.in")
+    monkeypatch.setenv("CAFFORA_ADMIN_PASSWORD", "OwnerStrongPass!99")
+    caffora_db._seed_env_admin_if_configured(pg_db)
+
+    assert len(queries_seen) >= 25
+    assert pg_db._adapt_sql("SELECT * FROM x WHERE name LIKE '%50%%' AND id = ?", has_params=True) == (
+        "SELECT * FROM x WHERE name LIKE '%%50%%%%' AND id = %s"
+    )
+    assert pg_db._adapt_sql("SELECT * FROM x WHERE name LIKE '%Banana Bread%'", has_params=False) == (
+        "SELECT * FROM x WHERE name LIKE '%Banana Bread%'"
+    )

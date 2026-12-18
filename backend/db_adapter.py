@@ -41,10 +41,11 @@ class DBConnection:
         self._conn = raw_conn
         self.is_postgres = is_pg
 
-    def _adapt_sql(self, sql: str) -> str:
+    def _adapt_sql(self, sql: str, has_params: bool = True) -> str:
         if not self.is_postgres:
             return sql
-        # Convert SQLite `?` placeholders to psycopg `%s` outside string literals.
+        # Convert SQLite `?` placeholders to psycopg `%s` outside string literals
+        # and escape literal `%` characters whenever parameter binding is active.
         out: list[str] = []
         in_single = False
         i = 0
@@ -59,21 +60,27 @@ class DBConnection:
                 out.append(ch)
             elif ch == "?" and not in_single:
                 out.append("%s")
+            elif ch == "%" and has_params:
+                out.append("%%")
             else:
                 out.append(ch)
             i += 1
         return "".join(out)
 
     def execute(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> Any:
-        adapted = self._adapt_sql(sql)
-        return self._conn.execute(adapted, params)
+        if self.is_postgres:
+            has_params = bool(params)
+            adapted = self._adapt_sql(sql, has_params=has_params)
+            return self._conn.execute(adapted, params if has_params else None)
+        return self._conn.execute(sql, params)
 
     def insert(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> int:
         if self.is_postgres:
-            adapted = self._adapt_sql(sql).rstrip().rstrip(";")
+            has_params = bool(params)
+            adapted = self._adapt_sql(sql, has_params=has_params).rstrip().rstrip(";")
             if "RETURNING" not in adapted.upper():
                 adapted = f"{adapted} RETURNING id"
-            row = self._conn.execute(adapted, params).fetchone()
+            row = self._conn.execute(adapted, params if has_params else None).fetchone()
             return int(row["id"])
         cur = self._conn.execute(sql, params)
         return int(cur.lastrowid)
