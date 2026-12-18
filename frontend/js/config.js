@@ -4,7 +4,7 @@
  * and points to the hosted Render backend API in production.
  */
 const DEFAULT_LOCAL_API = 'http://127.0.0.1:5000';
-const DEFAULT_PROD_API = '';
+const DEFAULT_PROD_API = 'https://caffora-api.onrender.com';
 
 const IS_LOCAL_HOST =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
