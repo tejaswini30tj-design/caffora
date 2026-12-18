@@ -1,0 +1,60 @@
+databases:
+  - name: caffora-db
+    databaseName: caffora
+    user: caffora
+    plan: free
+
+services:
+  - type: web
+    name: caffora-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --worker-class gthread --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: caffora-db
+          property: connectionString
+      - key: CAFFORA_ENV
+        value: production
+      - key: CAFFORA_SESSION_MINUTES
+        value: "720"
+      - key: CAFFORA_SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: CLOUDINARY_FOLDER
+        value: caffora/menu
+      - key: CAFFORA_CORS_ORIGINS
+        sync: false
+      - key: CAFFORA_PUBLIC_SITE_URL
+        sync: false
+      - key: CAFFORA_ADMIN_NAME
+        sync: false
+      - key: CAFFORA_ADMIN_EMAIL
+        sync: false
+      - key: CAFFORA_ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: FROM_EMAIL
+        sync: false

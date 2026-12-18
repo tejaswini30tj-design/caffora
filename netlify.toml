@@ -1,0 +1,24 @@
+[build]
+  publish = "frontend"
+  command = ""
+
+[[redirects]]
+  from = "/admin/login"
+  to = "/admin/login/"
+  status = 301
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin/"
+  status = 301
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

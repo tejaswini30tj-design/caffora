@@ -1,0 +1,22 @@
+# Python & Virtualenvs
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & Local Environment
+.env
+backend/.env
+
+# Local SQLite database, auto-backups & local uploaded test images
+backend/caffora.db
+backend/caffora.db.*
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

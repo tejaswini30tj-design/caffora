@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Caffora — Healthy Kitchen &amp; Roastery · Indiranagar, Bengaluru</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/sections.css" />
+    <link rel="stylesheet" href="./css/hero.css" />
+    <link rel="stylesheet" href="./css/book.css" />
+  </head>
+  <body>
+    <!-- Minimal Editorial Header -->
+    <header class="site-nav" id="site-nav">
+      <a href="#hero-runway" class="brand-mark" aria-label="Caffora Home">
+        <span class="brand-seal" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M4 11h16a8 8 0 0 1-16 0Z" />
+            <path d="M8 7c1.5-2 4.5-2 6 0" />
+            <path d="M12 4.5c1-1.5 2.5-2 4-1.5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Caffora</span>
+          <span class="brand-tag">Indiranagar &middot; Bengaluru</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#hero-runway">Signature Bowl</a>
+        <a href="#craft-section">Kitchen Craft</a>
+        <a href="#menu-book-section">Menu Ledger</a>
+        <a href="#visit-section">Visit &amp; Tables</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#visit-section" class="btn-primary">Reserve a Table</a>
+        <button
+          type="button"
+          class="nav-mobile-toggle"
+          id="btn-mobile-menu"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          &#9776;
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+      <a href="#hero-runway">Signature Bowl</a>
+      <a href="#craft-section">Kitchen Craft</a>
+      <a href="#menu-book-section">Menu Ledger</a>
+      <a href="#visit-section">Visit &amp; Tables</a>
+    </div>
+
+    <main>
+      <!-- ================================================================
+           1. 3D HOVER-EXPLODING HEALTHY BOWL HERO
+           ================================================================ -->
+      <section class="hero-runway" id="hero-runway" aria-label="Caffora Signature Harvest Bowl">
+        <div class="hero-stage" id="hero-stage">
+          <div class="hero-ambient-glow" id="hero-ambient-glow"></div>
+
+          <!-- Left Editorial Column -->
+          <div class="hero-editorial">
+            <span class="eyebrow on-dark">Indiranagar &middot; Bengaluru</span>
+            <h1>Crafted from <em>Whole</em> Harvest Layers.</h1>
+            <p>
+              Stone-soaked rolled oats, sprouted pepitas and chia, roasted nuts, cold-whipped
+              yogurt, wild Coorg honey, and orchard berries—prepared fresh each morning in our
+              Indiranagar garden courtyard.
+            </p>
+            <div class="hero-cta-row">
+              <a href="#visit-section" class="btn-primary">Book a Courtyard Table</a>
+              <a href="#menu-book-section" class="hero-link-subtle">Menu Ledger</a>
+            </div>
+          </div>
+
+          <!-- Center 3D Bowl Stage (Hover over bowl explodes seamlessly) -->
+          <div class="cup-stage-wrap" id="cup-stage-wrap">
+            <div class="cup-frame" id="cup-frame">
+              <div class="cup-mask-shell">
+                <img
+                  src="./assets/bowl_settled.jpg"
+                  alt="Caffora Harvest Oats and Berry Bowl in speckled stoneware on teakwood"
+                  class="cup-plate settled"
+                  id="plate-settled"
+                />
+                <img
+                  src="./assets/bowl_exploded_base.jpg"
+                  alt="Raw honey splashing inside creamy oat yogurt bowl"
+                  class="cup-plate exploded-base"
+                  id="plate-exploded"
+                />
+
+                <!-- Extracted Photorealistic 3D Healthy Bowl Layers -->
+                <img src="./assets/layers/bowl_yogurt.png" alt="Creamy oat yogurt swirl" class="ingredient-layer layer-yogurt" id="layer-yogurt" />
+                <img src="./assets/layers/bowl_seeds.png" alt="Pumpkin, chia and flax seeds" class="ingredient-layer layer-seeds" id="layer-seeds" />
+                <img src="./assets/layers/bowl_nuts.png" alt="Almonds, walnuts and rolled oats" class="ingredient-layer layer-nuts" id="layer-nuts" />
+                <img src="./assets/layers/bowl_fruits.png" alt="Fresh figs, blueberries and strawberries" class="ingredient-layer layer-fruits" id="layer-fruits" />
+              </div>
+
+              <canvas class="hero-fx-canvas" id="hero-fx-canvas"></canvas>
+            </div>
+
+            <!-- Interactive Callout Lines -->
+            <div class="callouts-overlay" id="callouts-overlay">
+              <div class="callout-item side-right callout-fruits" data-layer="fruits" role="button" tabindex="0">
+                <span class="callout-dot"></span>
+                <span class="callout-line"></span>
+                <span class="callout-text">
+                  <span class="callout-title">Orchard Fruits</span>
+                  <span class="callout-sub">Figs, Blueberries &amp; Berries</span>
+                </span>
+              </div>
+
+              <div class="callout-item side-left callout-nuts" data-layer="nuts" role="button" tabindex="0">
+                <span class="callout-dot"></span>
+                <span class="callout-line"></span>
+                <span class="callout-text">
+                  <span class="callout-title">Oats &amp; Nuts</span>
+                  <span class="callout-sub">Almonds, Walnuts &amp; Oats</span>
+                </span>
+              </div>
+
+              <div class="callout-item side-right callout-seeds" data-layer="seeds" role="button" tabindex="0">
+                <span class="callout-dot"></span>
+                <span class="callout-line"></span>
+                <span class="callout-text">
+                  <span class="callout-title">Sprouted Seeds</span>
+                  <span class="callout-sub">Pumpkin, Chia &amp; Golden Flax</span>
+                </span>
+              </div>
+
+              <div class="callout-item side-left callout-yogurt" data-layer="yogurt" role="button" tabindex="0">
+                <span class="callout-dot"></span>
+                <span class="callout-line"></span>
+                <span class="callout-text">
+                  <span class="callout-title">Oat &amp; Greek Yogurt</span>
+                  <span class="callout-sub">Silky Cold-Whipped Base</span>
+                </span>
+              </div>
+
+              <div class="callout-item side-right callout-honey" data-layer="honey" role="button" tabindex="0">
+                <span class="callout-dot"></span>
+                <span class="callout-line"></span>
+                <span class="callout-text">
+                  <span class="callout-title">Coorg Forest Honey</span>
+                  <span class="callout-sub">Raw Wild Blossom Nectar</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Clean Invisible Hover Zone over Stoneware Bowl -->
+            <div class="bowl-hover-zone" id="bowl-hover-zone" aria-label="Interactive Harvest Bowl"></div>
+          </div>
+
+          <!-- Right Nutrition & Provenance Inspector -->
+          <aside class="hero-inspector" aria-live="polite">
+            <div class="inspector-card" id="inspector-card">
+              <div class="inspector-kicker" id="inspector-kicker">Morning Harvest</div>
+              <h2 class="inspector-title" id="inspector-title">Harvest Oats &amp; Berry Bowl</h2>
+              <p class="inspector-desc" id="inspector-desc">
+                Stone-soaked oats, chilled vanilla-oat yogurt, toasted nuts, omega seeds, and
+                fresh Nilgiri berries served in handmade stoneware.
+              </p>
+              <span class="inspector-spec" id="inspector-spec">&#8377;360 &middot; 460 kcal &middot; High Fiber</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Live Indiranagar Daily Harvest Bar -->
+      <div class="harvest-strip">
+        <div class="harvest-strip-inner">
+          <span class="harvest-dot-live">Indiranagar Kitchen &middot; Open Daily 07:30 AM – 10:30 PM</span>
+          <span>Today&rsquo;s Estate Pour: Bababudangiri Washed Arabica</span>
+          <span>Fresh Bake: Ragi &amp; Almond Banana Bread</span>
+          <span>Pet-Friendly Courtyard</span>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           2. BENGALURU HEALTHY KITCHEN & ROASTERY CRAFT
+           ================================================================ -->
+      <section class="craft-section" id="craft-section">
+        <div class="section-shell craft-grid reveal-3d">
+          <div class="tilt-photo-card" data-tilt-card>
+            <img
+              src="./assets/cafe_kitchen_spread.jpg"
+              alt="Caffora nourish bowl, herb-millet wrap, and Chikmagalur pour-over coffee in morning sunlight"
+              loading="lazy"
+            />
+            <span class="craft-photo-caption">INDIRANAGAR KITCHEN &middot; WHOLE GRAINS &amp; ESTATE COFFEE</span>
+          </div>
+
+          <div class="craft-copy">
+            <span class="eyebrow">Real Ingredients &middot; Zero Shortcuts</span>
+            <h2 class="section-heading">Honest morning nourishment, <em>rooted</em> in Karnataka.</h2>
+            <p>
+              Every dish at Caffora begins with traceable local harvests—organic ragi and pearl
+              millet from dryland Karnataka farms, shade-grown Chikmagalur Arabica, cold-pressed
+              nut milks made fresh at 06:30 AM, and unrefined palm jaggery &amp; wild Coorg honey
+              instead of refined sugar.
+            </p>
+            <div class="craft-metrics">
+              <div class="metric-item">
+                <div class="metric-val">100% Whole Grains</div>
+                <div class="metric-label">Ragi, foxtail millet &amp; sprouted oats</div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-val">Zero Refined Sugar</div>
+                <div class="metric-label">Raw Coorg honey, dates &amp; palm jaggery</div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-val">GF &amp; Vegan Friendly</div>
+                <div class="metric-label">Dedicated wheat-free prep &amp; oat/almond milks</div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-val">Chikmagalur Lots</div>
+                <div class="metric-label">Roasted weekly in small cast-iron batches</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           3. REALISTIC 3D PAGE-TURNING MENU BOOK (LAG-FREE, FREE SCROLL)
+           ================================================================ -->
+      <section class="book-section" id="menu-book-section" aria-label="Caffora Kitchen Ledger Menu Book">
+        <div class="book-stage-inner reveal-3d">
+          <div class="book-header">
+            <div class="book-header-left">
+              <span class="eyebrow">Menu Ledger</span>
+              <h2 id="book-heading-title">Caffora Kitchen Ledger</h2>
+            </div>
+
+            <div class="menu-controls-bar">
+              <input
+                type="search"
+                id="menu-search-input"
+                class="menu-search-input"
+                placeholder="Search dishes, ingredients..."
+                aria-label="Search menu items"
+              />
+              <div class="diet-filters" id="diet-filters" aria-label="Filter dietary options">
+                <button type="button" class="diet-pill active" data-diet="all">All Dishes</button>
+                <button type="button" class="diet-pill" data-diet="vegan">Vegan</button>
+                <button type="button" class="diet-pill" data-diet="gluten free">Gluten Free</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="book-desk">
+            <div class="book-shadow-plate" id="book-shadow-plate">
+              <div class="book-spread" id="book-spread"></div>
+            </div>
+          </div>
+
+          <div class="book-nav-bar">
+            <div class="chapter-tabs" id="chapter-tabs"></div>
+            <div class="book-arrows">
+              <button class="btn-ghost-dark" id="btn-book-prev" type="button">&larr; Prev</button>
+              <span class="book-progress-label" id="book-progress-label">Cover</span>
+              <button class="btn-ghost-dark" id="btn-book-next" type="button">Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           4. VISIT INDIRANAGAR COURTYARD & TABLE RESERVATIONS
+           ================================================================ -->
+      <section class="visit-section" id="visit-section">
+        <div class="section-shell visit-grid reveal-3d">
+          <div class="visit-visual">
+            <div class="tilt-photo-card" data-tilt-card>
+              <img
+                src="./assets/cafe_bangalore.jpg"
+                alt="Caffora sunlit garden courtyard cafe in Indiranagar, Bengaluru"
+                loading="lazy"
+              />
+            </div>
+
+            <div class="visit-details">
+              <div>
+                <h4>Indiranagar Courtyard</h4>
+                <p>
+                  742, 12th Main Road, HAL 2nd Stage<br />
+                  Indiranagar, Bengaluru 560038<br />
+                  Open Daily &middot; 07:30 AM – 10:30 PM
+                </p>
+              </div>
+              <div>
+                <h4>Kitchen &amp; Roastery Desk</h4>
+                <p>
+                  Saturday Estate Cupping &middot; 10:00 AM<br />
+                  hello@caffora.in<br />
+                  +91 80 4123 8890
+                </p>
+              </div>
+            </div>
+
+            <div class="courtyard-perks">
+              <div class="perk-pills">
+                <span class="perk-pill">Pet-Friendly Garden</span>
+                <span class="perk-pill">Valet &amp; Cycle Stand</span>
+                <span class="perk-pill">Quiet Wi-Fi Booths</span>
+              </div>
+              <a
+                class="maps-link"
+                href="https://maps.google.com/?q=12th+Main+Road+Indiranagar+Bengaluru"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Directions &rarr;
+              </a>
+            </div>
+          </div>
+
+          <div class="reservation-card">
+            <div>
+              <span class="eyebrow">Reserve a Table</span>
+              <h3>Morning sun in the garden courtyard.</h3>
+              <p>
+                Book a shaded courtyard table beneath the palms, an indoor teak booth, or a seat
+                at the Chikmagalur brew bar.
+              </p>
+
+              <form id="reservation-form">
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="res-name">Guest Name</label>
+                    <input class="field-input" id="res-name" required minlength="2" placeholder="Aarav Nair" />
+                  </div>
+                  <div class="field-group">
+                    <label for="res-phone">Phone Number</label>
+                    <input class="field-input" id="res-phone" type="tel" required placeholder="+91 98450 12345" />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="res-email">Email Address</label>
+                  <input class="field-input" id="res-email" type="email" required placeholder="aarav@domain.in" />
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="res-date">Date</label>
+                    <input class="field-input" id="res-date" type="date" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="res-time">Preferred Time</label>
+                    <input class="field-input" id="res-time" type="time" value="09:30" required />
+                  </div>
+                </div>
+
+                <div class="time-slots-row" id="time-slots-row" aria-label="Quick time selection">
+                  <button type="button" class="time-slot-btn" data-slot="08:30">08:30 AM</button>
+                  <button type="button" class="time-slot-btn active" data-slot="09:30">09:30 AM</button>
+                  <button type="button" class="time-slot-btn" data-slot="12:30">12:30 PM</button>
+                  <button type="button" class="time-slot-btn" data-slot="16:30">04:30 PM</button>
+                  <button type="button" class="time-slot-btn" data-slot="19:30">07:30 PM</button>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="res-party">Party Size</label>
+                    <select class="field-select" id="res-party">
+                      <option value="1">1 Guest</option>
+                      <option value="2" selected>2 Guests</option>
+                      <option value="3">3 Guests</option>
+                      <option value="4">4 Guests</option>
+                      <option value="6">6 Guests</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="res-seating">Seating Preference</label>
+                    <select class="field-select" id="res-seating">
+                      <option value="Garden Courtyard">Garden Courtyard</option>
+                      <option value="Teak Espresso Bar">Teak Espresso Bar</option>
+                      <option value="Sunlit Indoor Table">Sunlit Indoor Table</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="res-notes">Dietary or Table Notes (Optional)</label>
+                  <input class="field-input" id="res-notes" placeholder="Vegan brunch, gluten-free allergy, quiet corner..." />
+                </div>
+
+                <button class="btn-primary" type="submit" style="width: 100%; margin-top: 6px;">
+                  Confirm Table Reservation
+                </button>
+                <div class="form-status" id="res-status"></div>
+              </form>
+
+              <div class="booking-tracker-divider">
+                <button type="button" class="booking-lookup-toggle" id="btn-toggle-lookup">
+                  Already requested a table? Check Live Status &rarr;
+                </button>
+
+                <div class="tracker-card" id="booking-tracker-box" hidden>
+                  <div class="tracker-card-head">
+                    <div>
+                      <span class="tracker-eyebrow">Your Live Booking Status</span>
+                      <div class="tracker-code" id="tracker-code">CAF-RES-...</div>
+                    </div>
+                    <span class="tracker-status-pill" id="tracker-status-pill">Pending</span>
+                  </div>
+                  <p class="tracker-details" id="tracker-details"></p>
+                  <p class="tracker-status-explain" id="tracker-explain"></p>
+                  <p class="tracker-note" id="tracker-note" hidden></p>
+                  <div class="tracker-actions">
+                    <button type="button" class="btn-push-optin" id="btn-enable-push">
+                      Notify Me in This Browser
+                    </button>
+                    <button type="button" class="tracker-clear-btn" id="btn-tracker-clear">
+                      Clear
+                    </button>
+                  </div>
+                  <div class="tracker-live-hint" id="tracker-live-hint">Live status sync active</div>
+                </div>
+
+                <form class="booking-lookup-panel" id="booking-lookup-form" hidden>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label for="lookup-code">Booking Reference</label>
+                      <input class="field-input" id="lookup-code" placeholder="CAF-RES-A1B2C3" required />
+                    </div>
+                    <div class="field-group">
+                      <label for="lookup-email">Booking Email</label>
+                      <input class="field-input" id="lookup-email" type="email" placeholder="you@domain.in" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn-ghost-dark" id="btn-lookup-submit" style="width: 100%;">
+                    Check Live Reservation Status
+                  </button>
+                  <div class="form-status" id="lookup-status"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>&copy; 2026 Caffora Kitchen &amp; Roastery &middot; 12th Main, Indiranagar, Bengaluru.</span>
+        <div class="footer-links">
+          <a href="#hero-runway">Signature Bowl</a>
+          <a href="#craft-section">Kitchen Craft</a>
+          <a href="#menu-book-section">Menu Ledger</a>
+          <a href="#visit-section">Reserve a Table</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+    <!-- Framed Colour-Coded Customer Booking Notification Message Box -->
+    <aside
+      class="booking-alert-popup status-pending"
+      id="booking-alert-popup"
+      role="alertdialog"
+      aria-live="assertive"
+      aria-labelledby="popup-title"
+      hidden
+    >
+      <div class="popup-header-strip">
+        <div class="popup-header-left">
+          <span class="popup-status-icon" id="popup-icon" aria-hidden="true"></span>
+          <span class="popup-kicker" id="popup-kicker">Booking Update</span>
+        </div>
+        <button type="button" class="popup-close-btn" id="popup-close" aria-label="Close notification">
+          &times;
+        </button>
+      </div>
+      <div class="popup-body">
+        <div class="popup-title-row">
+          <h4 class="popup-title" id="popup-title">Table Request Received</h4>
+          <span class="popup-code-chip" id="popup-code">CAF-RES-...</span>
+        </div>
+        <p class="popup-message" id="popup-message"></p>
+        <div class="popup-note-box" id="popup-note" hidden></div>
+        <div class="popup-actions">
+          <button type="button" class="popup-action-primary" id="popup-view-btn">
+            View Booking Card &darr;
+          </button>
+          <button type="button" class="popup-action-secondary" id="popup-dismiss-btn">
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

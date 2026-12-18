@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Caffora — Owner Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/sections.css" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body class="admin-app-body">
+    <!-- Auth Guard Screen (shown until server-side session passes) -->
+    <div class="auth-guard-screen" id="auth-guard-screen">Verifying Owner Session...</div>
+
+    <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+    <div class="admin-layout" id="admin-layout" hidden>
+      <!-- Sidebar Navigation -->
+      <aside class="admin-sidebar" id="admin-sidebar">
+        <div class="sidebar-brand">
+          <div class="login-seal" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 11h16a8 8 0 0 1-16 0Z" />
+              <path d="M8 7c1.5-2 4.5-2 6 0" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name" style="font-size: 1.35rem;">Caffora</div>
+            <div class="brand-tag">Owner Portal</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <button type="button" class="sidebar-btn active" data-view="dashboard">
+            <span class="sidebar-btn-left">Dashboard</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-view="menu">
+            <span class="sidebar-btn-left">Menu</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-view="categories">
+            <span class="sidebar-btn-left">Categories</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-view="reservations">
+            <span class="sidebar-btn-left">Reservations</span>
+            <span class="sidebar-badge" id="nav-pending-badge" hidden>0</span>
+          </button>
+          <button type="button" class="sidebar-btn" data-view="profile">
+            <span class="sidebar-btn-left">Admin Profile</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <a href="/" target="_blank" rel="noopener noreferrer" class="sidebar-btn">
+            <span class="sidebar-btn-left">View Live Website &nearr;</span>
+          </a>
+          <button type="button" class="sidebar-btn logout-btn" id="btn-logout">
+            <span class="sidebar-btn-left">Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <div class="topbar-left">
+            <button type="button" class="mobile-menu-btn" id="btn-mobile-nav" aria-label="Open navigation">
+              &#9776;
+            </button>
+            <h1 class="topbar-title" id="topbar-title">Dashboard</h1>
+          </div>
+
+          <div class="topbar-actions">
+            <span id="topbar-admin-name" style="font-size: 0.84rem; color: var(--ink-dark-muted);"></span>
+            <button type="button" class="notif-bell-btn" id="btn-notif-bell" aria-label="Booking Notifications">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span class="notif-count-dot" id="notif-bell-count" hidden>0</span>
+            </button>
+
+            <div class="notif-popover" id="notif-popover">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="font-family:var(--font-serif);font-size:1.15rem;">Booking Alerts</strong>
+                <button type="button" class="btn-sm" id="btn-mark-all-read">Mark All Read</button>
+              </div>
+              <div id="notif-popover-list"></div>
+            </div>
+          </div>
+        </header>
+
+        <main class="admin-content">
+          <!-- 1. DASHBOARD OVERVIEW -->
+          <section class="admin-panel-view active" id="view-dashboard">
+            <div class="kpi-grid" id="kpi-grid"></div>
+
+            <div class="overview-two-col">
+              <div class="panel-card">
+                <div class="panel-card-head">
+                  <h3>Recent Reservations</h3>
+                  <button type="button" class="btn-sm" data-jump-view="reservations">Manage All</button>
+                </div>
+                <div id="overview-recent-res"></div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card-head">
+                  <h3>Recent Menu Updates</h3>
+                  <button type="button" class="btn-sm" data-jump-view="menu">Open Menu</button>
+                </div>
+                <div id="overview-recent-menu"></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <h3>New Booking Notifications</h3>
+                <button type="button" class="btn-sm" id="btn-overview-read-all">Clear Unread</button>
+              </div>
+              <div id="overview-notifications"></div>
+            </div>
+          </section>
+
+          <!-- 2. MENU MANAGEMENT -->
+          <section class="admin-panel-view" id="view-menu">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h2>Menu</h2>
+                  <p style="margin:2px 0 0;font-size:0.84rem;color:var(--ink-dark-muted);">
+                    Add dishes, upload food photographs, update prices, and toggle availability live.
+                  </p>
+                </div>
+                <div class="actions-cluster">
+                  <button type="button" class="btn-ghost-dark" id="btn-open-meta-modal">Edit Cover Text</button>
+                  <button type="button" class="btn-primary" id="btn-add-item">+ Add New Menu Item</button>
+                </div>
+              </div>
+
+              <div class="toolbar-row" style="margin-bottom: 16px;">
+                <input class="field-input search-grow" id="menu-search" placeholder="Search food name, description, or tag..." />
+                <select class="field-select" id="menu-filter-cat">
+                  <option value="">All Categories</option>
+                </select>
+                <select class="field-select" id="menu-filter-avail">
+                  <option value="">All Availability</option>
+                  <option value="1">Available</option>
+                  <option value="0">Sold Out</option>
+                </select>
+                <select class="field-select" id="menu-sort">
+                  <option value="sort_order">Category Order</option>
+                  <option value="updated_desc">Recently Updated</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="name_asc">Name: A to Z</option>
+                </select>
+              </div>
+
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Photo</th>
+                      <th>Food Name</th>
+                      <th>Category</th>
+                      <th>Price</th>
+                      <th>Availability</th>
+                      <th>Featured</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="menu-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. CATEGORIES MANAGEMENT -->
+          <section class="admin-panel-view" id="view-categories">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h2>Categories</h2>
+                  <p style="margin:2px 0 0;font-size:0.84rem;color:var(--ink-dark-muted);">
+                    Organize your public menu chapters and display order.
+                  </p>
+                </div>
+                <button type="button" class="btn-primary" id="btn-add-category">+ New Category</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Category Name</th>
+                      <th>Subtitle</th>
+                      <th>Items</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categories-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. RESERVATIONS MANAGEMENT -->
+          <section class="admin-panel-view" id="view-reservations">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h2>Reservations</h2>
+                  <p style="margin:2px 0 0;font-size:0.84rem;color:var(--ink-dark-muted);">
+                    Private customer bookings — confirm, waitlist, reject, or cancel requests directly.
+                  </p>
+                </div>
+              </div>
+
+              <div class="smtp-notice" id="res-smtp-notice" hidden></div>
+
+              <div class="toolbar-row" style="margin-bottom: 16px;">
+                <input class="field-input search-grow" id="res-search" placeholder="Search name, phone, email, or booking ID..." />
+                <select class="field-select" id="res-filter-status">
+                  <option value="">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="waitlisted">Waitlisted</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <input class="field-input" id="res-filter-date" type="date" />
+                <button type="button" class="btn-sm" id="btn-res-clear-filters">Clear</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Booking ID</th>
+                      <th>Customer</th>
+                      <th>Phone &amp; Email</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Guests</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reservations-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. ADMIN PROFILE -->
+          <section class="admin-panel-view" id="view-profile">
+            <div class="overview-two-col">
+              <div class="panel-card">
+                <div class="panel-card-head">
+                  <h3>Owner Account</h3>
+                </div>
+                <div id="profile-summary" style="font-size:0.9rem;line-height:1.8;color:var(--ink-dark-muted);"></div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card-head">
+                  <h3>Update Profile &amp; Password</h3>
+                </div>
+                <form id="profile-update-form">
+                  <div class="field-group">
+                    <label for="prof-name">Display Name</label>
+                    <input class="field-input" id="prof-name" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="prof-cur-pw">Current Password (only to change password)</label>
+                    <input class="field-input" id="prof-cur-pw" type="password" />
+                  </div>
+                  <div class="field-group">
+                    <label for="prof-new-pw">New Password (min 8 chars)</label>
+                    <input class="field-input" id="prof-new-pw" type="password" />
+                  </div>
+                  <button type="submit" class="btn-primary">Save Profile Changes</button>
+                  <div class="form-status" id="profile-status"></div>
+                </form>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal Backdrop -->
+    <div class="modal-backdrop" id="modal-backdrop">
+      <div class="modal-card" id="modal-card"></div>
+    </div>
+
+    <div class="toast-banner" id="admin-toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/admin/admin.js"></script>
+  </body>
+</html>

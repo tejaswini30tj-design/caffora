@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Caffora — Owner Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/sections.css" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body class="admin-auth-body">
+    <main class="login-shell">
+      <div class="login-brand">
+        <div class="login-seal" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M4 11h16a8 8 0 0 1-16 0Z" />
+            <path d="M8 7c1.5-2 4.5-2 6 0" />
+            <path d="M12 4.5c1-1.5 2.5-2 4-1.5" />
+          </svg>
+        </div>
+        <div>
+          <h1>Caffora</h1>
+          <span>Owner Console &middot; Bengaluru</span>
+        </div>
+      </div>
+
+      <h2 class="login-heading">Owner Sign In</h2>
+      <p class="login-sub">
+        Authorized access only. Sign in to manage the Caffora menu, food photography, and table reservations.
+      </p>
+
+      <form id="admin-login-form" autocomplete="on">
+        <div class="field-group">
+          <label for="login-email">Administrator Email</label>
+          <input
+            class="field-input"
+            id="login-email"
+            type="email"
+            required
+            autocomplete="username"
+            placeholder="owner@caffora.in"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="login-password">Password</label>
+          <input
+            class="field-input"
+            id="login-password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter owner password"
+          />
+        </div>
+
+        <button class="btn-primary" id="btn-login-submit" type="submit" style="width: 100%; margin-top: 8px;">
+          Sign In to Dashboard
+        </button>
+        <div class="form-status" id="login-status"></div>
+      </form>
+
+      <div class="login-footer-note">
+        <span>Argon2 &amp; CSRF Protected</span>
+        <span>No Public Registration</span>
+      </div>
+    </main>
+
+    <script type="module">
+      import { API_BASE_URL } from '/js/config.js';
+
+      const STORAGE_TOKEN = 'caffora_admin_token';
+      const STORAGE_CSRF = 'caffora_admin_csrf';
+
+      // Redirect automatically if a valid session already exists
+      async function checkExistingSession() {
+        const token = sessionStorage.getItem(STORAGE_TOKEN);
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/admin/me`, {
+            credentials: 'include',
+            headers,
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload.csrf_token) sessionStorage.setItem(STORAGE_CSRF, payload.csrf_token);
+            window.location.replace('/admin/');
+          }
+        } catch (_err) {
+          // Stay on login page if backend unreachable or unauthenticated
+        }
+      }
+      checkExistingSession();
+
+      const form = document.getElementById('admin-login-form');
+      const statusEl = document.getElementById('login-status');
+      const submitBtn = document.getElementById('btn-login-submit');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusEl.className = 'form-status';
+        statusEl.textContent = 'Verifying credentials...';
+        submitBtn.disabled = true;
+
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: document.getElementById('login-email').value.trim(),
+              password: document.getElementById('login-password').value,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || 'Authentication failed.');
+          }
+          if (data.token) sessionStorage.setItem(STORAGE_TOKEN, data.token);
+          if (data.csrf_token) sessionStorage.setItem(STORAGE_CSRF, data.csrf_token);
+          window.location.replace('/admin/');
+        } catch (err) {
+          statusEl.className = 'form-status err';
+          statusEl.textContent = err.message;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

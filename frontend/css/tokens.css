@@ -1,0 +1,113 @@
+/* ==========================================================================
+   CAFFORA — Botanical Courtyard & Sunlit Linen Palette (Bengaluru)
+   Fresh forest sage, warm unbleached cotton, teakwood, and terracotta clay.
+   ========================================================================== */
+
+:root {
+  /* Hero Botanical Forest Surfaces */
+  --bg-forest-deep: #0e1611;
+  --bg-forest: #15211a;
+  --bg-forest-card: #1b2a21;
+
+  /* Daylight Editorial Linen Surfaces */
+  --bg-linen: #f6f0e4;
+  --bg-linen-warm: #ede4d3;
+  --bg-card-light: #fbf7ef;
+
+  /* Book Paper & Moss Bookcloth */
+  --paper-cream: #faf4e9;
+  --paper-warm: #efe4d0;
+  --paper-gutter: #cfbfa6;
+  --cloth-sage: #24362a;
+  --cloth-deep: #152119;
+
+  /* Ink & Copy */
+  --ink-ivory: #f4efe6;
+  --ink-muted-light: #bcc6bc;
+  --ink-dark: #1d261f;
+  --ink-dark-muted: #5a6157;
+  --ink-earth: #6b5848;
+
+  /* Accents */
+  --honey-gold: #df9f4e;
+  --honey-bright: #efc07d;
+  --terracotta: #b85d3b;
+  --sage: #3d614a;
+  --sage-soft: rgba(61, 97, 74, 0.14);
+  --danger: #b94a3e;
+  --success: #3c6e47;
+
+  /* Hairlines */
+  --hairline-light: rgba(244, 239, 230, 0.14);
+  --hairline-dark: rgba(29, 38, 31, 0.13);
+  --hairline-gold: rgba(223, 159, 78, 0.42);
+  --paper-rule: rgba(29, 38, 31, 0.14);
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Shadows & Radius */
+  --shadow-soft: 0 22px 54px rgba(20, 26, 20, 0.13);
+  --shadow-deep: 0 30px 70px rgba(6, 12, 8, 0.52);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-forest-deep);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-linen);
+  color: var(--ink-dark);
+  overflow-x: clip;
+  line-height: 1.62;
+}
+
+/* Subtle organic grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--sage);
+  color: var(--ink-ivory);
+}

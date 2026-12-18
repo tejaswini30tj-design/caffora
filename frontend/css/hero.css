@@ -1,0 +1,426 @@
+/* ==========================================================================
+   CAFFORA — 3D Interactive Healthy Bowl Stage (Hover-Triggered)
+   ========================================================================== */
+
+.hero-runway {
+  position: relative;
+  min-height: 100vh;
+  background: radial-gradient(ellipse 75% 60% at 50% 44%, #1a281f 0%, var(--bg-forest-deep) 76%);
+  color: var(--ink-ivory);
+  overflow: hidden;
+}
+
+.hero-stage {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
+  align-items: center;
+  padding: 84px clamp(18px, 3.8vw, 52px) 44px;
+  gap: clamp(14px, 2.2vw, 32px);
+}
+
+.hero-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(82vh, 88vw);
+  height: min(82vh, 88vw);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(223, 159, 78, 0.16) 0%,
+    rgba(61, 97, 74, 0.16) 44%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* Left Editorial Intro Column */
+.hero-editorial {
+  position: relative;
+  z-index: 10;
+  max-width: 350px;
+  justify-self: end;
+}
+
+.hero-editorial h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 3.6vw, 3.45rem);
+  line-height: 1.04;
+  margin: 14px 0 18px;
+  letter-spacing: -0.015em;
+  color: var(--ink-ivory);
+}
+
+.hero-editorial h1 em {
+  font-style: italic;
+  color: var(--honey-bright);
+}
+
+.hero-editorial p {
+  color: var(--ink-muted-light);
+  font-size: 0.95rem;
+  line-height: 1.68;
+  margin: 0 0 26px;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-link-subtle {
+  font-size: 0.83rem;
+  color: var(--ink-muted-light);
+  border-bottom: 1px solid var(--hairline-gold);
+  padding-bottom: 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-link-subtle:hover {
+  color: var(--honey-bright);
+  border-color: var(--honey-bright);
+}
+
+/* Central 3D Bowl Composition */
+.cup-stage-wrap {
+  position: relative;
+  z-index: 15;
+  width: min(74vh, 72vw, 680px);
+  aspect-ratio: 1 / 1;
+  perspective: 1450px;
+  user-select: none;
+}
+
+.cup-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  border-radius: 26px;
+  will-change: transform;
+}
+
+.cup-mask-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-mask-image: radial-gradient(
+    ellipse 70% 72% at 50% 52%,
+    #000 62%,
+    rgba(0, 0, 0, 0.82) 79%,
+    rgba(0, 0, 0, 0) 99%
+  );
+  mask-image: radial-gradient(
+    ellipse 70% 72% at 50% 52%,
+    #000 62%,
+    rgba(0, 0, 0, 0.82) 79%,
+    rgba(0, 0, 0, 0) 99%
+  );
+}
+
+.cup-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.cup-plate.settled {
+  z-index: 1;
+}
+
+.cup-plate.exploded-base {
+  z-index: 2;
+  opacity: 0;
+}
+
+/* Individual 3D Extracted Bowl Ingredient Sprites */
+.ingredient-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 48% 66%;
+  will-change: transform, opacity, filter;
+  transition: filter 0.3s ease;
+}
+
+.ingredient-layer.layer-yogurt {
+  z-index: 4;
+}
+.ingredient-layer.layer-seeds {
+  z-index: 5;
+}
+.ingredient-layer.layer-nuts {
+  z-index: 6;
+}
+.ingredient-layer.layer-fruits {
+  z-index: 7;
+}
+
+.ingredient-layer.is-dimmed {
+  filter: brightness(0.42) saturate(0.75);
+}
+
+.ingredient-layer.is-focused {
+  filter: drop-shadow(0 0 18px rgba(239, 192, 125, 0.44)) brightness(1.08);
+}
+
+/* Real-Time Aroma & Honey/Pollen Particle Canvas */
+.hero-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+}
+
+/* Invisible Hover Sensor over the Stoneware Bowl (no distracting button/pill) */
+.bowl-hover-zone {
+  position: absolute;
+  left: 16%;
+  top: 48%;
+  width: 64%;
+  height: 40%;
+  z-index: 40;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Vector Callout Annotations Overlay */
+.callouts-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.callout-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.callout-item.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.callout-item.side-right {
+  transform: translate(-10px, -50%);
+}
+
+.callout-item.side-left {
+  flex-direction: row-reverse;
+  text-align: right;
+  transform: translate(calc(-100% + 10px), -50%);
+}
+
+.callout-item.visible.side-right {
+  transform: translate(0, -50%);
+}
+
+.callout-item.visible.side-left {
+  transform: translate(-100%, -50%);
+}
+
+.callout-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-ivory);
+  border: 1.5px solid var(--honey-bright);
+  flex-shrink: 0;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.callout-line {
+  width: clamp(28px, 4.8vw, 64px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(244, 239, 230, 0.85), rgba(223, 159, 78, 0.4));
+  transition: width 0.3s ease;
+}
+
+.callout-item.side-left .callout-line {
+  background: linear-gradient(270deg, rgba(244, 239, 230, 0.85), rgba(223, 159, 78, 0.4));
+}
+
+.callout-text {
+  display: flex;
+  flex-direction: column;
+  text-shadow: 0 2px 12px rgba(6, 12, 8, 0.94);
+}
+
+.callout-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.42vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink-ivory);
+  white-space: nowrap;
+}
+
+.callout-sub {
+  font-size: clamp(0.68rem, 0.82vw, 0.77rem);
+  color: var(--ink-muted-light);
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.callout-item:hover .callout-dot,
+.callout-item.active .callout-dot {
+  transform: scale(1.45);
+  background: var(--honey-bright);
+}
+
+.callout-item:hover .callout-title,
+.callout-item.active .callout-title {
+  color: var(--honey-bright);
+}
+
+.callout-fruits {
+  left: 65%;
+  top: 14.5%;
+}
+.callout-nuts {
+  left: 31%;
+  top: 31%;
+}
+.callout-seeds {
+  left: 66%;
+  top: 43%;
+}
+.callout-yogurt {
+  left: 28.5%;
+  top: 53.5%;
+}
+.callout-honey {
+  left: 64.5%;
+  top: 64.5%;
+}
+
+/* Right Nutrition & Provenance Inspector */
+.hero-inspector {
+  position: relative;
+  z-index: 10;
+  max-width: 310px;
+  justify-self: start;
+}
+
+.inspector-card {
+  padding: 24px 26px;
+  border-radius: var(--radius-md);
+  background: rgba(21, 33, 26, 0.76);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--hairline-light);
+  transition: border-color 0.35s ease, transform 0.35s ease;
+}
+
+.inspector-card.is-active {
+  border-color: var(--hairline-gold);
+}
+
+.inspector-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--honey-bright);
+  margin-bottom: 6px;
+}
+
+.inspector-title {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  margin: 0 0 8px;
+  color: var(--ink-ivory);
+}
+
+.inspector-desc {
+  margin: 0 0 14px;
+  font-size: 0.87rem;
+  line-height: 1.62;
+  color: var(--ink-muted-light);
+}
+
+.inspector-spec {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-light);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--honey-bright);
+}
+
+@media (max-width: 1180px) {
+  .hero-stage {
+    grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+  }
+  .cup-stage-wrap {
+    width: min(70vh, 48vw, 620px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .hero-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding-top: 96px;
+    padding-bottom: 48px;
+    gap: 24px;
+  }
+  .hero-editorial {
+    max-width: 560px;
+    justify-self: center;
+  }
+  .hero-editorial .eyebrow {
+    justify-content: center;
+  }
+  .hero-cta-row {
+    justify-content: center;
+  }
+  .hero-inspector {
+    max-width: 540px;
+    width: 100%;
+    justify-self: center;
+  }
+  .cup-stage-wrap {
+    width: min(64vh, 88vw, 540px);
+  }
+}
+
+@media (max-width: 720px) {
+  .cup-stage-wrap {
+    width: min(58vh, 92vw);
+  }
+  .callout-line {
+    width: 18px;
+  }
+  .callout-sub {
+    display: none;
+  }
+}
