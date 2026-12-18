@@ -1,14 +1,30 @@
 import { API_BASE_URL } from './config.js';
 
-async function request(path, options = {}) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function request(path, options = {}, retries = 2) {
   const url = `${API_BASE_URL}${path}`;
-  const res = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+  } catch (err) {
+    if (retries > 0 && (!options.method || options.method === 'GET')) {
+      await sleep(1800);
+      return request(path, options, retries - 1);
+    }
+    throw err;
+  }
+
+  if ([502, 503, 504].includes(res.status) && retries > 0) {
+    await sleep(1800);
+    return request(path, options, retries - 1);
+  }
 
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -21,10 +37,14 @@ export const api = {
   health: () => request('/api/health'),
   getMenu: () => request('/api/menu'),
   createReservation: (data) =>
-    request('/api/reservations', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
+    request(
+      '/api/reservations',
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+      },
+      1
+    ),
   getReservationStatus: ({ token = '', view = '' }) => {
     const params = new URLSearchParams();
     if (token) params.set('token', token);

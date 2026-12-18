@@ -284,6 +284,7 @@ function createBookingTracker(showToast) {
 
   let activeCreds = loadStoredCreds();
   let activeEventSource = null;
+  let pollTimer = null;
   let lastKnownStatus = activeCreds && activeCreds.lastStatus ? String(activeCreds.lastStatus) : '';
 
   function hideBookingPopup() {
@@ -362,6 +363,10 @@ function createBookingTracker(showToast) {
       activeEventSource.close();
       activeEventSource = null;
     }
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
   }
 
   function renderStatus(res, { forcePopup = false } = {}) {
@@ -421,26 +426,42 @@ function createBookingTracker(showToast) {
 
   function connectStream(creds) {
     closeStream();
-    if (!creds || (!creds.token && !creds.view) || !('EventSource' in window)) return;
-    const params = new URLSearchParams();
-    if (creds.token) params.set('token', creds.token);
-    else if (creds.view) params.set('view', creds.view);
+    if (!creds || (!creds.token && !creds.view)) return;
+    if ('EventSource' in window) {
+      const params = new URLSearchParams();
+      if (creds.token) params.set('token', creds.token);
+      else if (creds.view) params.set('view', creds.view);
 
-    const es = new EventSource(`${API_BASE_URL}/api/reservations/events?${params.toString()}`);
-    activeEventSource = es;
-    es.addEventListener('status', (ev) => {
+      const es = new EventSource(`${API_BASE_URL}/api/reservations/events?${params.toString()}`);
+      activeEventSource = es;
+      es.addEventListener('status', (ev) => {
+        try {
+          const res = JSON.parse(ev.data);
+          renderStatus(res);
+        } catch {
+          // Ignore malformed SSE ping frames
+        }
+      });
+      es.onerror = () => {
+        if (es.readyState === EventSource.CLOSED) {
+          liveHintEl.textContent = 'Live status check active (auto-refreshing)';
+        }
+      };
+    }
+
+    // Resilient fallback poll every 12s while non-terminal tracker is open
+    pollTimer = setInterval(async () => {
+      if (!activeCreds || (!activeCreds.token && !activeCreds.view)) return;
       try {
-        const res = JSON.parse(ev.data);
-        renderStatus(res);
+        const res = await api.getReservationStatus({
+          token: activeCreds.token || '',
+          view: activeCreds.view || '',
+        });
+        renderStatus(res.reservation);
       } catch {
-        // Ignore malformed SSE ping frames
+        // Ignore transient network blips
       }
-    });
-    es.onerror = () => {
-      if (es.readyState === EventSource.CLOSED) {
-        liveHintEl.textContent = 'Refresh or use Check Status for latest update';
-      }
-    };
+    }, 12000);
   }
 
   async function activateTracking({ token = '', view = '', reservation = null, announcePopup = false }) {

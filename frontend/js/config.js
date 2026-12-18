@@ -1,17 +1,17 @@
 /**
  * Caffora Frontend Configuration
  * Points to local Flask backend (port 5000) during local development
- * and points to the hosted Render backend API in production.
+ * and uses same-origin Netlify proxy (`/api/*` -> Render `caffora-api`) in production.
  */
 const DEFAULT_LOCAL_API = 'http://127.0.0.1:5000';
-const DEFAULT_PROD_API = 'https://caffora-api.onrender.com';
+const DEFAULT_PROD_API = '';
 
 const IS_LOCAL_HOST =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
 export const API_BASE_URL = (
   window.CAFFORA_API_URL ||
-  (IS_LOCAL_HOST ? DEFAULT_LOCAL_API : DEFAULT_PROD_API || window.location.origin)
+  (IS_LOCAL_HOST ? DEFAULT_LOCAL_API : DEFAULT_PROD_API)
 ).replace(/\/+$/, '');
 
 export const CURRENCY_SYMBOL = '₹';

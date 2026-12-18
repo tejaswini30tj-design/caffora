@@ -50,7 +50,13 @@ from notifications import (  # noqa: E402
     send_customer_push_notifications,
     send_owner_new_booking_email,
 )
-from storage import ImageValidationError, safe_delete_image, save_menu_image, upload_dir  # noqa: E402
+from storage import (  # noqa: E402
+    ImageValidationError,
+    cloudinary_configured,
+    safe_delete_image,
+    save_menu_image,
+    upload_dir,
+)
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("caffora.api")
@@ -564,10 +570,10 @@ def stream_public_reservation_events() -> Any:
             first_payload["reviewed_at"],
             first_payload["admin_note"],
         )
-        deadline = time.monotonic() + 50.0
+        deadline = time.monotonic() + 18.0
         ping_tick = 0
         while time.monotonic() < deadline:
-            time.sleep(2.5)
+            time.sleep(2.0)
             ping_tick += 1
             with get_conn() as db:
                 current = db.fetchone("SELECT * FROM reservations WHERE id = ?", (res_id,))
@@ -578,7 +584,7 @@ def stream_public_reservation_events() -> Any:
             if cur_sig != last_sig:
                 last_sig = cur_sig
                 yield f"event: status\ndata: {json.dumps(payload)}\n\n"
-            elif ping_tick % 6 == 0:
+            elif ping_tick % 5 == 0:
                 yield ": keepalive\n\n"
 
     resp = Response(stream_with_context(event_stream()), mimetype="text/event-stream")
@@ -828,6 +834,7 @@ def admin_overview() -> tuple[Any, int]:
                     "unread_notifications": int(unread_row["unread"]) if unread_row else 0,
                 },
                 "smtp_configured": is_smtp_configured(),
+                "cloudinary_configured": cloudinary_configured(),
                 "recent_reservations": recent_res,
                 "recent_menu_updates": recent_items,
                 "notifications": notifs,

@@ -31,7 +31,7 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => el.classList.remove('visible'), 3200);
 }
 
-async function adminFetch(path, options = {}) {
+async function adminFetch(path, options = {}, retries = 2) {
   const token = sessionStorage.getItem(STORAGE_TOKEN);
   const csrf = sessionStorage.getItem(STORAGE_CSRF);
   const method = (options.method || 'GET').toUpperCase();
@@ -45,12 +45,26 @@ async function adminFetch(path, options = {}) {
     headers['X-CSRF-Token'] = csrf;
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    method,
-    headers,
-    credentials: 'include',
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      method,
+      headers,
+      credentials: 'include',
+    });
+  } catch (err) {
+    if (retries > 0 && method === 'GET') {
+      await new Promise((r) => setTimeout(r, 1800));
+      return adminFetch(path, options, retries - 1);
+    }
+    throw err;
+  }
+
+  if ([502, 503, 504].includes(res.status) && retries > 0) {
+    await new Promise((r) => setTimeout(r, 1800));
+    return adminFetch(path, options, retries - 1);
+  }
 
   if (res.status === 401 && path !== '/api/admin/login') {
     redirectToLogin();
@@ -297,6 +311,22 @@ async function loadOverview() {
 // Menu Management (Items, Search, Filter, Sort, Image Upload)
 // ---------------------------------------------------------------------------
 async function loadMenuView() {
+  const cldNotice = document.getElementById('menu-cloudinary-notice');
+  if (cldNotice) {
+    if (
+      state.overview &&
+      state.overview.cloudinary_configured === false &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+    ) {
+      cldNotice.hidden = false;
+      cldNotice.innerHTML =
+        '<strong>Image Storage Notice:</strong> Cloudinary env vars (<code>CLOUDINARY_CLOUD_NAME</code>, <code>CLOUDINARY_API_KEY</code>, <code>CLOUDINARY_API_SECRET</code>) are not configured on Render yet. Uploaded dish photos work until Render restarts — add Cloudinary credentials on Render for permanent image hosting.';
+    } else {
+      cldNotice.hidden = true;
+    }
+  }
+
   const [catData, publicMenu] = await Promise.all([
     adminFetch('/api/admin/categories'),
     adminFetch('/api/menu'),
